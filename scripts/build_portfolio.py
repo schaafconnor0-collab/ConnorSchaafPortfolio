@@ -10,10 +10,10 @@ EMAIL = 'schaafconnor0@gmail.com'
 CONTENT = json.loads((ROOT/'scripts/project_content.json').read_text(encoding='utf-8-sig'))
 PROFILE = json.loads((ROOT/'scripts/profile_content.json').read_text(encoding='utf-8-sig'))
 PROJECTS = {
-    'locomotion': {'title':'Locomotion', 'image':'locomotion-keyart.webp', 'image_alt':'Locomotion team artwork', 'image_credit':'Artwork by the LOCOMotion team.', 'summary':'Locomotion is a party racing game where players receive obstacle items that can be placed permanently on the map. As players complete more laps, more obstacles are placed around the track for everyone to avoid.', 'status':'Alpha Development Stage', 'video':'locomotion-prototype.mp4', 'poster':'locomotion-whitebox.webp', 'document':'locomotion-gdd.pdf'},
-    'project-hope': {'title':'Project: Hope', 'image':'hope-partners.png', 'image_alt':'Ukraine Volya Foundation and Lizzard Games logos', 'image_credit':'Ukraine Volya Foundation × Lizzard Games.', 'image_fit':'contain', 'summary':'A student-led project developed in tandem with the Ukraine Volya Foundation. Gamified mental health for children who have experienced major traumatic events.', 'status':'Early Production Stage', 'document':'hope-technical-proposal.pdf'},
-    'mags-n-magic': {'title':'Mags & Magic', 'image':'mags-title.png', 'image_alt':'Mags and Magic title artwork with the game’s town environment', 'image_credit':'Project artwork by the P.D.C.U. team.', 'summary':'My first major team project. A fully functional multiplayer hero shooter created in under four months, with three selectable heroes and four purchasable guns.', 'home_byline':'Project Complete', 'video':'mags-gameplay.mp4', 'poster':'mags-action.webp'},
-    'trials-of-the-arcane-academy': {'title':'The Trials of the Arcane Academy', 'image':'arcane-menu.png', 'image_alt':'Arcane Academy main menu with the academy at night', 'image_credit':'Main menu screen.', 'summary':'Built from a turn-based RPG template, this story-based wizarding game takes players through five trials.', 'home_byline':'Solo Project · Project Complete', 'youtube':'https://www.youtube.com/watch?v=CNJ26PIc7k0'},
+    'locomotion': {'title':'Locomotion', 'image':'locomotion-keyart.webp', 'image_alt':'Locomotion team artwork', 'image_credit':'Artwork by the LOCOMotion team.', 'summary':'Locomotion is a party racing game where players receive obstacle items that can be placed permanently on the map. As players complete more laps, more obstacles are placed around the track for everyone to avoid.', 'status':'Alpha Development Stage', 'trailer':'locomotion-trailer.mp4', 'video':'locomotion-prototype.mp4', 'poster':'locomotion-whitebox.webp', 'document':'locomotion-gdd.pdf'},
+    'project-hope': {'title':'Project: Hope', 'image':'hope-partners.png', 'image_alt':'Ukraine Volya Foundation and Lizzard Games logos', 'image_credit':'Ukraine Volya Foundation × Lizzard Games.', 'summary':'A student-led project developed in tandem with the Ukraine Volya Foundation. Gamified mental health for children who have experienced major traumatic events.', 'home_byline':'Game Director and Design Lead', 'status':'Early Production Stage', 'document':'hope-technical-proposal.pdf'},
+    'mags-n-magic': {'title':'Mags & Magic', 'image':'mags-title.png', 'image_alt':'Mags and Magic title artwork with the game’s town environment', 'image_credit':'Project artwork by the P.D.C.U. team.', 'summary':'First major team project. A fully functional multiplayer hero shooter created in under four months, with three selectable heroes and four purchasable guns.', 'home_byline':'Backend and Gameplay Systems Programmer', 'status':'Project Complete', 'video':'mags-gameplay.mp4', 'poster':'mags-action.webp'},
+    'trials-of-the-arcane-academy': {'title':'The Trials of the Arcane Academy', 'image':'arcane-menu.png', 'image_alt':'Arcane Academy main menu with the academy at night', 'image_credit':'Main menu screen.', 'summary':'Built from a turn-based RPG template, this story-based wizarding game takes players through five trials.', 'home_byline':'Solo Project', 'status':'Project Complete', 'youtube':'https://www.youtube.com/watch?v=CNJ26PIc7k0'},
 }
 
 
@@ -49,18 +49,35 @@ def switcher(slug):
     return '<nav class="project-switcher" aria-label="Projects">'+''.join(links)+'</nav>'
 
 
-def picture(meta):
-    fit=' contain' if meta.get('image_fit')=='contain' else ''
-    return f'<div><div class="project-picture{fit}"><img src="assets/site/{meta["image"]}" alt="{meta["image_alt"]}" width="780" height="439" loading="lazy"></div><p class="image-credit">{meta["image_credit"]}</p></div>'
+def project_preview(slug, meta):
+    title = escape(meta['title'])
+    image = f'<img src="assets/site/{meta["image"]}" alt="{escape(meta["image_alt"])}" width="780" height="439">'
+    video = meta.get('trailer') or meta.get('video')
+    if not video and not meta.get('youtube'):
+        return f'<a class="project-picture contain" href="{slug}.html">{image}</a>'
+    url = 'assets/site/'+video if video else meta['youtube']
+    label = 'Play trailer' if meta.get('trailer') else 'Watch gameplay' if video else 'Play walkthrough'
+    kind = 'video' if video else 'youtube'
+    return f'<a class="project-picture" data-player="{kind}" href="{url}" aria-label="{label} for {title}">{image}<span class="play-label">{label}</span></a>'
 
 
 introduction=''.join('<p>'+escape(p)+'</p>' for p in PROFILE['introduction'])
-home='<section class="intro"><h1>Game projects</h1>'+introduction+'</section><section class="project-index" aria-label="Selected projects" id="work">'
+home='<h1 class="work-title">Game projects</h1><section class="project-index" aria-label="Selected projects" id="work">'
 for slug,meta in PROJECTS.items():
-    item=CONTENT[slug]
-    byline=meta.get('home_byline') or item['role']+' · '+meta['status']
-    home+=f'<article class="project-row">{picture(meta)}<div><h2>{link(slug+".html",escape(meta["title"]))}</h2><p class="project-role">{escape(byline)}</p><p>{meta["summary"]}</p></div></article>'
-home+='</section>'
+    byline=meta.get('home_byline') or CONTENT[slug]['role']
+    home+=f"""<article class="project-card">
+      {project_preview(slug,meta)}
+      <h2>{link(slug+".html",escape(meta["title"]))}</h2>
+      <p class="project-role">{escape(byline)}</p>
+      <details><summary>Overview</summary><p>{escape(meta["summary"])}</p>
+      <p class="image-credit">{escape(meta["status"])} · {escape(meta["image_credit"])}</p></details>
+    </article>"""
+home+='''</section>
+<dialog class="screening" aria-labelledby="screening-title">
+  <div class="player-header"><h2 id="screening-title"></h2><form method="dialog"><button autofocus>Close</button></form></div>
+  <div class="player"></div>
+  <a class="youtube-link" target="_blank" rel="noopener" hidden>Watch on YouTube</a>
+</dialog>'''
 render('index.html','Game Projects','Connor Schaaf’s game design projects, Unreal Blueprint work, gameplay videos, and design documentation.',home)
 
 
