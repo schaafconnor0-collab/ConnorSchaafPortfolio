@@ -10,10 +10,10 @@ EMAIL = 'schaafconnor0@gmail.com'
 CONTENT = json.loads((ROOT/'scripts/project_content.json').read_text(encoding='utf-8-sig'))
 PROFILE = json.loads((ROOT/'scripts/profile_content.json').read_text(encoding='utf-8-sig'))
 PROJECTS = {
-    'locomotion': {'title':'Locomotion', 'image':'locomotion-keyart.webp', 'image_alt':'Locomotion team artwork', 'image_credit':'Artwork by the LOCOMotion team.', 'summary':'Locomotion is a party racing game where players receive obstacle items that can be placed permanently on the map. As players complete more laps, more obstacles are placed around the track for everyone to avoid.', 'status':'Alpha Development Stage', 'trailer':'locomotion-trailer.mp4', 'video':'locomotion-prototype.mp4', 'poster':'locomotion-whitebox.webp', 'document':'locomotion-gdd.pdf'},
-    'project-hope': {'title':'Project: Hope', 'image':'hope-partners.png', 'image_alt':'Ukraine Volya Foundation and Lizzard Games logos', 'image_credit':'Ukraine Volya Foundation × Lizzard Games.', 'summary':'A student-led project developed in tandem with the Ukraine Volya Foundation. Gamified mental health for children who have experienced major traumatic events.', 'home_byline':'Game Director and Design Lead', 'status':'Early Production Stage', 'document':'hope-technical-proposal.pdf'},
-    'mags-n-magic': {'title':'Mags & Magic', 'image':'mags-title.png', 'image_alt':'Mags and Magic title artwork with the game’s town environment', 'image_credit':'Project artwork by the P.D.C.U. team.', 'summary':'First major team project. A fully functional multiplayer hero shooter created in under four months, with three selectable heroes and four purchasable guns.', 'home_byline':'Backend and Gameplay Systems Programmer', 'status':'Project Complete', 'video':'mags-gameplay.mp4', 'poster':'mags-action.webp'},
-    'trials-of-the-arcane-academy': {'title':'The Trials of the Arcane Academy', 'image':'arcane-menu.png', 'image_alt':'Arcane Academy main menu with the academy at night', 'image_credit':'Main menu screen.', 'summary':'Built from a turn-based RPG template, this story-based wizarding game takes players through five trials.', 'home_byline':'Solo Project', 'status':'Project Complete', 'youtube':'https://www.youtube.com/watch?v=CNJ26PIc7k0'},
+    'locomotion': {'overview':'A party racer where players place permanent obstacles on the track, making every lap harder.', 'title':'Locomotion', 'image':'locomotion-keyart.webp', 'image_alt':'Locomotion team artwork', 'image_credit':'Artwork by the LOCOMotion team.', 'summary':'Locomotion is a party racing game where players receive obstacle items that can be placed permanently on the map. As players complete more laps, more obstacles are placed around the track for everyone to avoid.', 'status':'Alpha Development Stage', 'trailer':'locomotion-trailer.mp4', 'gameplay_id':'xdftR1n3trY', 'document':'locomotion-gdd.pdf'},
+    'project-hope': {'overview':'A student-led game developed with the Ukraine Volya Foundation to support children who have experienced trauma.', 'title':'Project: Hope', 'image':'hope-partners.png', 'image_alt':'Ukraine Volya Foundation and Lizzard Games logos', 'image_credit':'Ukraine Volya Foundation × Lizzard Games.', 'summary':'A student-led project developed in tandem with the Ukraine Volya Foundation. Gamified mental health for children who have experienced major traumatic events.', 'home_byline':'Game Director and Design Lead', 'status':'Early Production Stage', 'document':'hope-technical-proposal.pdf'},
+    'mags-n-magic': {'overview':'A multiplayer hero shooter with three playable heroes and four purchasable guns, built in under four months.', 'title':'Mags & Magic', 'image':'mags-title.png', 'image_alt':'Mags and Magic title artwork with the game’s town environment', 'image_credit':'Project artwork by the P.D.C.U. team.', 'summary':'My first major team project. A fully functional multiplayer hero shooter created in under four months, with three selectable heroes and four purchasable guns.', 'home_byline':'Backend and Gameplay Systems Programmer', 'status':'Project Complete', 'video':'mags-gameplay.mp4', 'poster':'mags-action.webp'},
+    'trials-of-the-arcane-academy': {'overview':'Learn spells, solve puzzles, and uncover why students are disappearing in this turn-based fantasy RPG.', 'title':'The Trials of the Arcane Academy', 'image':'arcane-menu.png', 'image_alt':'Arcane Academy main menu with the academy at night', 'image_credit':'Main menu screen.', 'summary':'Built from a turn-based RPG template, this story-based wizarding game takes players through five trials.', 'home_byline':'Solo Project', 'status':'Project Complete', 'youtube':'https://www.youtube.com/watch?v=CNJ26PIc7k0'},
 }
 
 
@@ -69,8 +69,8 @@ for slug,meta in PROJECTS.items():
       {project_preview(slug,meta)}
       <h2>{link(slug+".html",escape(meta["title"]))}</h2>
       <p class="project-role">{escape(byline)}</p>
-      <details><summary>Overview</summary><p>{escape(meta["summary"])}</p>
-      <p class="image-credit">{escape(meta["status"])} · {escape(meta["image_credit"])}</p></details>
+      <p class="project-overview">{escape(meta["overview"])}</p>
+      <p class="image-credit">{escape(meta["status"])} · {escape(meta["image_credit"])}</p>
     </article>"""
 home+='''</section>
 <dialog class="screening" aria-labelledby="screening-title">
@@ -83,8 +83,13 @@ render('index.html','Game Projects','Connor Schaaf’s game design projects, Unr
 
 def media_block(slug):
     meta=PROJECTS[slug]
+    if meta.get('gameplay_id'):
+        video_id = meta['gameplay_id']
+        caption = 'The video shows the multiplayer system creating a lobby and allowing players to join. Those players then load into a game session that handles all race start mechanics. It also showcases some of the item throwing and interaction systems.'
+        watch = link('https://youtu.be/'+video_id, 'Watch on YouTube', True)
+        return f'<figure class="project-media" id="gameplay"><iframe src="https://www.youtube-nocookie.com/embed/{video_id}" title="Locomotion full multiplayer gameplay" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe><figcaption>{caption} {watch}</figcaption></figure>'
     if meta.get('video'):
-        duration='This video shows the multiplayer system working with replication. One player is the server and the other is a client, and each can see the other moving on screen. This test map was made simply to demonstrate functional multiplayer systems.' if slug=='locomotion' else '1 minute 36 seconds. Team gameplay, including my Vampire and Fairy work.'
+        duration='1 minute 36 seconds. Team gameplay showing my work on the Vampire and select Fairy abilities.'
         return f'<figure class="project-media" id="gameplay"><video controls playsinline preload="metadata" poster="assets/site/{meta["poster"]}" aria-label="{escape(meta["title"],quote=True)} gameplay"><source src="assets/site/{meta["video"]}" type="video/mp4">{link("assets/site/"+meta["video"],"Download gameplay video")}</video><figcaption>{duration}</figcaption></figure>'
     if meta.get('document'):
         image = '<img class="document-image" src="assets/site/hope-technical-proposal.webp" alt="Preview of my technical proposal" width="600" height="338">'
@@ -99,11 +104,10 @@ def media_block(slug):
     return ''
 
 
-def image_figure(filename,alt,caption):
+def image_figure(filename,alt):
     image = f'<img src="assets/site/{filename}" alt="{escape(alt,quote=True)}" loading="lazy">'
     preview = link('assets/site/'+filename, image, True)
-    full = link('assets/site/'+filename, 'Open full-size image', True)
-    return f'<figure class="evidence-image">{preview}<figcaption>{caption} {full}</figcaption></figure>'
+    return f'<figure class="evidence-image">{preview}</figure>'
 
 
 for slug,meta in PROJECTS.items():
@@ -116,7 +120,7 @@ for slug,meta in PROJECTS.items():
         body+=f'<section class="content-section" id="{section["id"]}"><h2>{escape(section["title"])}</h2>'+''.join('<p>'+escape(p)+'</p>' for p in section['paragraphs'])
         if slug=='locomotion' and section['id']=='documentation': body+='<div class="resource-links">'+link('assets/docs/locomotion-gdd.pdf','Read the full game design document (PDF)',True)+'</div>'
         if slug=='project-hope' and section['id']=='technical': body+='<div class="resource-links">'+link('assets/docs/hope-technical-proposal.pdf','Read the technical requirements (PDF)',True)+'</div>'
-        if slug=='mags-n-magic' and section['id']=='leaderboard': body+=image_figure('mags-leaderboard.webp','Four-player leaderboard and bounty during Mags and Magic gameplay','The shared leaderboard and bounty shown during a recorded match.')
+        if slug=='mags-n-magic' and section['id']=='leaderboard': body+=image_figure('mags-leaderboard.webp','Four-player leaderboard and bounty during Mags and Magic gameplay')
         body+='</section>'
     body+='</div>'
     if item.get('credits'): body+='<aside class="credits"><strong>Project credits and context</strong><p>'+escape(item['credits'])+'</p></aside>'
@@ -125,12 +129,12 @@ for slug,meta in PROJECTS.items():
 
 docs='<header class="page-heading"><h1>Design documents</h1><p>Samples of my game design and technical documentation.</p></header><div class="document-list">'
 for title,file,thumb,description,note,project in [
-('Locomotion — full game design document','locomotion-gdd.pdf','locomotion-gdd-cover.png','The full game design document covering the game concept, race systems, items, art direction, UI, controls, multiplayer, and project timeline.','23 pages.','locomotion'),
-('Project: Hope — technical requirements','hope-technical-proposal.pdf','hope-technical-proposal.webp','My three-page proposal for device requirements, rendering scope, and initial performance targets.','October 29, 2026.','project-hope'),
-('Revolution! — Game Design Document','revolution-gdd.pdf','revolution-gdd-cover.png','A historical-hero shooter concept covering scoring, character abilities, maps, UI, and multiplayer plans.','16 pages. Backfield Gaming.',None),
-('Shift & Drift — Tutorial Level Design Document','shift-and-drift-level-design.pdf','shift-and-drift-cover.png','A driving tutorial plan covering low-grip handling, route choices, checkpoints, bumper-car combat, and momentum-based obstacles.','7 pages.',None),
+('Locomotion — full game design document','locomotion-gdd.pdf','locomotion-gdd-cover.png','The full game design document covers race rules, track-changing items, level layouts, multiplayer match flow, and the production timeline.','29 pages.','locomotion'),
+('Project: Hope — technical requirements','hope-technical-proposal.pdf','hope-technical-proposal.webp','My proposal for device requirements, rendering scope, and initial performance targets.','3 pages','project-hope'),
+('Revolution! — Game Design Document','revolution-gdd.pdf','revolution-gdd-cover.png','A historical-hero shooter concept covering , win conditions, character abilities, maps, UI, and multiplayer plans.','16 pages',None),
+('Shift & Drift — Tutorial Level Design Document','shift-and-drift-level-design.pdf','shift-and-drift-cover.png','A driving tutorial level design covering low-grip handling, forced route choices, checkpoints, bumper-car combat, and momentum-based obstacles.','7 pages.',None),
 ('Shinden — Level Design Document','paper-design.pdf','paper-design-cover.png','An Overwatch-inspired deathmatch map concept exploring elevation, cover, sightlines, and a Japanese temple setting.','4 pages.',None),
-('Position Weighted Item Boxes — Prototype Presentation','creative-brief.pdf','creative-brief-cover.png','A Mario Kart-inspired item-selection prototype explained through probability tables, Blueprint graphs, and implementation reflections.','11 pages.',None)]:
+('Position Weighted Item Boxes — Prototype Presentation','creative-brief.pdf','creative-brief-cover.png','A Mario Kart-inspired item-selection prototype pitched, created, and reflected upon.','11 pages.',None)]:
     project_link=link(project+'.html','Project details') if project else ''
     docs+=f'<article class="document-row"><a href="assets/docs/{file}" target="_blank" rel="noopener"><img src="assets/site/{thumb}" alt="Preview of {escape(title,quote=True)}" width="140" height="180" loading="lazy"></a><div><h2>{escape(title)}</h2><p>{description}</p><small>{note}</small><div class="resource-links">{link("assets/docs/"+file,"Open PDF",True)}{project_link}</div></div></article>'
 docs+='</div>'

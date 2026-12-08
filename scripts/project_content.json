@@ -110,7 +110,7 @@
     "credits": null
   },
   "mags-n-magic": {
-    "overview": "Mags & Magic is a multiplayer hero shooter made as a team project in Unreal Engine. I worked on the four-player lobby system, the Vampire and selected Fairy abilities, and the leaderboard shared across the players’ screens.",
+    "overview": "Mags & Magic is a multiplayer hero shooter made as a team project in Unreal Engine. I worked on the four-player lobby system, the Vampire and select Fairy abilities, and the leaderboard shared across the players’ screens.",
     "role": "Gameplay and multiplayer scripting",
     "facts": [
       {
@@ -135,7 +135,7 @@
     "sections": [
       {
         "id": "abilities",
-        "title": "Vampire and Fairy abilities",
+        "title": "Vampire and select Fairy abilities",
         "paragraphs": [
           "I implemented the Vampire’s dash, which trades health for a speed boost, and Dark Whisper, which pulls another player toward the user. The pull uses a different cooldown depending on whether it connects. The Vampire also regenerates health after a period without taking damage.",
           "For the Fairy, I implemented flight and Magic Charm, a projectile that resets enemy ability cooldowns. My Blueprint work connected these abilities to player input, movement, cooldowns, and the affected character. The gameplay video shows these features alongside the rest of the team’s hero work."
@@ -160,7 +160,7 @@
     "credits": null
   },
   "trials-of-the-arcane-academy": {
-    "overview": "The Trials of the Arcane Academy is a fantasy RPG about learning spells and uncovering a conspiracy at a magical school. I extended a supplied RPG template with project-specific trials, encounter behavior, and branching narrative design.",
+    "overview": "The Trials of the Arcane Academy is a turn-based fantasy RPG where the player learns spells and uncovers the mystery of the magic school they attend. I built the game on top of a turn-based RPG template.",
     "role": "Gameplay design and Blueprint integration",
     "facts": [
       {
@@ -181,37 +181,38 @@
       }
     ],
     "contributions": [
-      "Connected pre-combat trials to the existing mission system through Blueprints.",
-      "Designed the progression from spell lessons to puzzles and boss encounters.",
-      "Directed the story branches and specified the dialogue data format.",
-      "Worked on enemy setup through Blueprint children and exposed gameplay stats."
+      "Created the pre-combat trial system from scratch so players have to solve an escape room–style puzzle before moving on to the boss battle.",
+      "Designed the progression so players unlock spells and learn more about the school as they go.",
+      "Enhanced the existing dialogue system to allow for longer player responses to questions.",
+      "Created an enemy system that makes it easy to build new enemies from a single parent class."
     ],
     "sections": [
       {
         "id": "progression",
         "title": "Spells and trials",
         "paragraphs": [
-          "I planned each new spell around a challenge that gives the player a reason to use it. The progression moves from a lesson to a pre-combat trial and then a boss encounter. The design pairs spell effects with particular problems, such as interrupting an enemy turn or dealing with an evasive opponent.",
-          "I kept the template’s mission foundation where it suited the game and connected my pre-combat trial tool to it through Blueprints."
+          "The player starts with two spells unlocked and gains a new one in each trial. They use the spell they just learned to escape the pre-combat trial room and then to defeat the enemy."
         ]
       },
       {
         "id": "blueprints",
         "title": "Enemy setup",
         "paragraphs": [
-          "I worked with Blueprint children of the enemy classes to assign skeletal meshes and configure exposed stats. The C++ base provides combat-result events that Blueprints can use for feedback. This let me work on the game-specific setup while using the shared enemy foundation."
+          "The player faces six enemies during the game, from a practice opponent to the headmaster in the final battle. All six enemies are children of a single parent class. I made their properties editable per instance so I could adjust individual enemies and add new ones easily.",
+          "The parent class also supports overrides. I used them to give the headmaster unique behavior in the final battle."
         ]
       },
       {
         "id": "dialogue",
         "title": "Branching dialogue",
         "paragraphs": [
-          "I directed the story around the player’s relationship with Headmaster Veritas and the rebellion. The dialogue specification tracks alignment toward two possible outcomes while bringing scenes back to the main progression.",
-          "I specified conversation identifiers, response naming, and the order of player and character replies for the dialogue CSV. During revision, I corrected added plot details that conflicted with my story document and pushed for fuller, more natural conversations."
+          "I wrote a story in which the player explores the castle to learn more about the school. Students have been disappearing without explanation, and the player sets out to discover why.",
+          "Each response the player chooses prompts a unique reply from the character they’re talking to. This lets the same conversation play out differently on each playthrough.",
+          "The player’s dialogue choices also affect the outcome of the game. Each decision contributes to a final score that determines the player’s last choice."
         ]
       }
     ],
-    "credits": "The original template included combat, dialogue, and mission tools. I overhauled most systems, including dialogue, combat, and progression, while building on that foundation. Environment assets are external."
+    "credits": "The original template included combat, dialogue, and mission tools. I overhauled most systems, including dialogue, combat, and progression, while building on that foundation. All environmental assets are kit bashed from external resources."
   },
   "map-maker": {
     "overview": "Backfield Map Maker is a browser tool for planning levels on a scaled grid. I defined the workflow, tested the tool, and directed changes to make larger maps and exported sheets easier to use.",
